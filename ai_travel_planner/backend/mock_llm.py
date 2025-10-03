@@ -1,0 +1,151 @@
+"""
+Mock LLM for testing when API keys are not available
+"""
+from typing import Any, Dict, List, Optional
+from crewai.llm import LLM
+
+
+class MockLLM(LLM):
+    """Mock LLM for testing purposes"""
+    
+    def __init__(self, model_name: str = "mock-llm", **kwargs):
+        super().__init__(model_name, **kwargs)
+        self.model_name = model_name
+    
+    def call(self, messages: List[Dict[str, str]], **kwargs) -> str:
+        """Return mock responses based on the task"""
+        try:
+            # Get the last user message to understand the task
+            user_message = ""
+            for message in reversed(messages):
+                if message.get("role") == "user":
+                    user_message = message.get("content", "")
+                    break
+            
+            # Generate appropriate mock response based on task type
+            if "BUDGET BREAKDOWN TASK" in user_message:
+                return self._generate_budget_response()
+            elif "ITINERARY PLANNING TASK" in user_message:
+                return self._generate_itinerary_response()
+            elif "TRAVEL PREFERENCE ANALYSIS TASK" in user_message:
+                return self._generate_preference_response()
+            elif "BOOKING RECOMMENDATIONS TASK" in user_message:
+                return self._generate_booking_response()
+            else:
+                return self._generate_generic_response()
+        
+        except Exception as e:
+            return f"Mock LLM Error: {str(e)}"
+    
+    def _generate_budget_response(self) -> str:
+        """Generate mock budget response"""
+        return """
+        **Budget Breakdown for Your Trip:**
+        
+        **Flights:** $400-600 (book early for better prices)
+        **Accommodation:** $80-150 per night (3-star hotels)
+        **Food & Dining:** $50-80 per day
+        **Transportation:** $20-40 per day (local transport)
+        **Activities:** $30-60 per day
+        **Shopping:** $100-200 total
+        **Emergency Fund:** 10% of total budget
+        
+        **Money-Saving Tips:**
+        - Book flights 2-3 months in advance
+        - Consider Airbnb for longer stays
+        - Eat at local restaurants vs tourist spots
+        - Use public transportation
+        - Look for free walking tours
+        """
+    
+    def _generate_itinerary_response(self) -> str:
+        """Generate mock itinerary response"""
+        return """
+        **3-Day Sample Itinerary:**
+        
+        **Day 1: Arrival & City Center**
+        - 9:00 AM: Arrive and check into hotel
+        - 11:00 AM: City center walking tour
+        - 1:00 PM: Local lunch at traditional restaurant
+        - 3:00 PM: Visit main historical sites
+        - 6:00 PM: Sunset at viewpoint
+        - 8:00 PM: Dinner at recommended local spot
+        
+        **Day 2: Cultural Exploration**
+        - 9:00 AM: Museum visit
+        - 12:00 PM: Local market exploration
+        - 2:00 PM: Traditional lunch
+        - 4:00 PM: Art gallery or cultural site
+        - 7:00 PM: Evening entertainment
+        
+        **Day 3: Local Experiences**
+        - 8:00 AM: Local neighborhood tour
+        - 11:00 AM: Shopping for souvenirs
+        - 1:00 PM: Final local meal
+        - 3:00 PM: Departure preparation
+        """
+    
+    def _generate_preference_response(self) -> str:
+        """Generate mock preference response"""
+        return """
+        **Travel Preference Profile:**
+        
+        **Travel Style:** Cultural Explorer
+        **Activity Preferences:** Historical sites, local cuisine, museums
+        **Accommodation:** Mid-range hotels in city center
+        **Food Preferences:** Local cuisine, traditional restaurants
+        **Transportation:** Walking and public transport preferred
+        
+        **Specific Recommendations:**
+        - Focus on historical and cultural attractions
+        - Try local specialties and traditional dishes
+        - Stay in central location for easy access
+        - Use walking tours to explore neighborhoods
+        """
+    
+    def _generate_booking_response(self) -> str:
+        """Generate mock booking response"""
+        return """
+        **Booking Recommendations:**
+        
+        **Flights:** Book 2-3 months in advance on Skyscanner or Google Flights
+        **Hotels:** Use Booking.com or Hotels.com for best rates
+        **Activities:** Book popular attractions in advance
+        **Restaurants:** Make reservations for dinner spots
+        **Transportation:** Download local transport apps
+        
+        **Essential Apps:**
+        - Google Maps for navigation
+        - Google Translate for language
+        - Local transport app
+        - Weather app
+        - Currency converter
+        """
+    
+    def _generate_generic_response(self) -> str:
+        """Generate generic mock response"""
+        return """
+        **Mock Travel Planning Response:**
+        
+        This is a mock response for testing purposes. In a real scenario, this would be generated by the AI model based on your specific requirements.
+        
+        **Key Points:**
+        - Personalized recommendations based on your preferences
+        - Detailed itinerary with timings and locations
+        - Budget breakdown with cost estimates
+        - Booking tips and logistics information
+        
+        **Next Steps:**
+        1. Review the recommendations
+        2. Customize based on your preferences
+        3. Book accommodations and activities
+        4. Prepare for your trip
+        """
+    
+    def invoke(self, messages: List[Dict[str, str]], **kwargs) -> str:
+        """Invoke method for compatibility"""
+        return self.call(messages, **kwargs)
+    
+    def stream(self, messages: List[Dict[str, str]], **kwargs):
+        """Stream method for compatibility"""
+        yield self.call(messages, **kwargs)
